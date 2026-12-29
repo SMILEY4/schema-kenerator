@@ -127,6 +127,7 @@ class DefaultJsonSchemaGeneratorModule(
     }
 
     private fun buildMapSchema(typeData: TypeData, knownTypeData: List<TypeData>): JsonNode {
+        val valueNullable = typeData.mapData!!.valueType.nullable
         if (mapsWithStructuredKeysAsArrays) {
             val keyType = knownTypeData.find { it.id == typeData.mapData!!.keyType.type }
             if (keyType != null && keyType.members.isNotEmpty()) {
@@ -134,7 +135,7 @@ class DefaultJsonSchemaGeneratorModule(
                     items = schemaUtils.subtypesSchema(
                         listOf(
                             schemaUtils.referencePlaceholder(typeData.mapData!!.keyType.type),
-                            schemaUtils.referencePlaceholder(typeData.mapData!!.valueType.type),
+                            referencePlaceholder(typeData.mapData!!.valueType.type, valueNullable),
                         )
                     ),
                     uniqueItems = false
@@ -142,8 +143,20 @@ class DefaultJsonSchemaGeneratorModule(
             }
         }
         return schemaUtils.mapObjectSchema(
-            values = schemaUtils.referencePlaceholder(typeData.mapData!!.valueType.type)
+            values = referencePlaceholder(typeData.mapData!!.valueType.type, valueNullable)
         )
+    }
+
+    /**
+     * @return a reference placeholder for the given type, marked as nullable if [nullable] is true
+     * (read by the compile step to wrap the resolved schema as nullable).
+     */
+    private fun referencePlaceholder(type: TypeId, nullable: Boolean): JsonNode {
+        return schemaUtils.referencePlaceholder(type).also {
+            if (it is JsonObject && nullable) {
+                it.properties["_nullable"] = JsonBooleanValue(true)
+            }
+        }
     }
 
     private fun buildWithSubtypes(typeData: TypeData): JsonNode {

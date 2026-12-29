@@ -7,7 +7,7 @@ search:
 
 ## 2.8.0
 
-- fix: modules now expose required transitive dependencies (change implementation to api)
+- fixed bug: Map<String, String?> does not generate nullable map values ([#238](https://github.com/SMILEY4/ktor-openapi-tools/issues/238))
 - fixed bug: `@JsonProperty` without an explicit name (e.g. only `@JsonProperty(required = true)`) renamed the property to an empty string instead of leaving its name unchanged
 - fixed bug: any property annotated with `@JsonProperty` was forced to be nullable, even when only renaming the property and not setting `required`
 - fixed bug: `@JsonIgnore(false)` still ignored the property instead of explicitly keeping it
@@ -17,6 +17,7 @@ search:
   - `schema-kenerator-jsonschema`: added option `mapsWithStructuredKeysAsArrays` (default `true`) to the `generateJsonSchema`-step, matching the already existing option in `schema-kenerator-swagger`
   - `schema-kenerator-swagger`: changed default of `mapsWithStructuredKeysAsArrays` to `true`
 - fixed bug: methods only coincidentally starting with `get`/`is` (e.g. `getaway()`, `isolate()`) were incorrectly detected as property getters, creating bogus properties when using the`gettersToProperties`-step
+- fix: modules now expose required transitive dependencies (change implementation to api)
 - improved performance of type analysis using reflection
 - upgrade dependencies
   - kotlin: `2.2.21` -> `2.5.0`

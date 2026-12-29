@@ -71,10 +71,11 @@ class GithubIssue238Test : StringSpec({
             .swaggerCompileInlining()
 
         val values = schema.swagger.properties["values"]!!
-        values.additionalProperties
         @Suppress("UNCHECKED_CAST")
         val valueSchema = values.additionalProperties as io.swagger.v3.oas.models.media.Schema<Any>
-        valueSchema.nullable shouldBe true
+        // compileInlining converts "nullable" into a "types" array (matching the convention used
+        // for regular nullable properties elsewhere), clearing "nullable" back to null afterward.
+        valueSchema.types shouldBe setOf("string", "null")
     }
 
     "swagger schema (kotlinx-serialization): Map<String, String?> value type must be nullable" {
@@ -86,7 +87,7 @@ class GithubIssue238Test : StringSpec({
         val values = schema.swagger.properties["values"]!!
         @Suppress("UNCHECKED_CAST")
         val valueSchema = values.additionalProperties as io.swagger.v3.oas.models.media.Schema<Any>
-        valueSchema.nullable shouldBe true
+        valueSchema.types shouldBe setOf("string", "null")
     }
 
     "json schema: Map<String, String> (non-null value) must NOT be nullable (regression, already works today)" {
