@@ -739,6 +739,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#280" class="md-nav__link">
+    <span class="md-ellipsis">
+      2.8.0
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#272" class="md-nav__link">
     <span class="md-ellipsis">
       2.7.2
@@ -1107,6 +1116,30 @@
 
 
 <h1 id="changelog">Changelog</h1>
+<h2 id="280">2.8.0</h2>
+<ul>
+<li>fixed bug: Map<String, String?> does not generate nullable map values (<a href="https://github.com/SMILEY4/ktor-openapi-tools/issues/238">#238</a>)</li>
+<li>fixed bug: <code>@JsonProperty</code> without an explicit name (e.g. only <code>@JsonProperty(required = true)</code>) renamed the property to an empty string instead of leaving its name unchanged</li>
+<li>fixed bug: any property annotated with <code>@JsonProperty</code> was forced to be nullable, even when only renaming the property and not setting <code>required</code></li>
+<li>fixed bug: <code>@JsonIgnore(false)</code> still ignored the property instead of explicitly keeping it</li>
+<li>fixed bug: <code>@JsonTypeInfo</code> without an explicit <code>property</code> name produced a discriminator property with an empty name instead of falling back to <code>"type"</code></li>
+<li>fixed bug: <code>@ArraySchema</code> always added an invalid <code>"maxItems": -2147483648</code> to the schema, even when <code>maxItems</code> itself was not set</li>
+<li>fixed bug: <code>Map</code>s with structured/complex key types were generated as if they had plain string keys, silently ignoring the key type entirely</li>
+<li><code>schema-kenerator-jsonschema</code>: added option <code>mapsWithStructuredKeysAsArrays</code> (default <code>true</code>) to the <code>generateJsonSchema</code>-step, matching the already existing option in <code>schema-kenerator-swagger</code></li>
+<li><code>schema-kenerator-swagger</code>: changed default of <code>mapsWithStructuredKeysAsArrays</code> to <code>true</code></li>
+<li>fixed bug: methods only coincidentally starting with <code>get</code>/<code>is</code> (e.g. <code>getaway()</code>, <code>isolate()</code>) were incorrectly detected as property getters, creating bogus properties when using the<code>gettersToProperties</code>-step</li>
+<li>fix: modules now expose required transitive dependencies (change implementation to api)</li>
+<li>improved performance of type analysis using reflection</li>
+<li>upgrade dependencies</li>
+<li>kotlin: <code>2.2.21</code> -&gt; <code>2.5.0</code></li>
+<li>kotlinx-serialization: <code>1.10.0</code> -&gt; <code>1.13.0</code></li>
+<li>jackson: <code>3.1.1</code> -&gt; <code>3.3.1</code></li>
+<li>jackson-annotations: <code>2.21</code> -&gt; <code>2.23</code></li>
+<li>swagger-parser: <code>2.1.39</code> -&gt; <code>2.1.49</code></li>
+<li>kotest: <code>6.1.10</code> -&gt; <code>6.3.0</code></li>
+<li>gradle: <code>8.14.2</code> -&gt; <code>8.14.9</code></li>
+<li>some gradle plugins (dokka, owasp dependency-check, maven-publish)</li>
+</ul>
 <h2 id="272">2.7.2</h2>
 <ul>
 <li>fix type analysis for some non-generic classes with generic superclasses</li>
