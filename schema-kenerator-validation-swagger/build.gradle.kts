@@ -15,8 +15,8 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":schema-kenerator-core"))
-    implementation(project(":schema-kenerator-swagger"))
+    api(project(":schema-kenerator-core"))
+    api(project(":schema-kenerator-swagger"))
     api(libs.javax.validation.api)
     api(libs.jakarta.validation.api)
 }

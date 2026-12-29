@@ -104,6 +104,7 @@ class DefaultSwaggerSchemaGenerationModule(
     }
 
     private fun buildMapSchema(typeData: TypeData, knownTypeData: List<TypeData>): Schema<*> {
+        val valueNullable = typeData.mapData!!.valueType.nullable
         if (mapsWithStructuredKeysAsArrays) {
             val keyType = knownTypeData.find(typeData.mapData!!.keyType.type)!!
             if (keyType.members.isNotEmpty()) {
@@ -111,7 +112,7 @@ class DefaultSwaggerSchemaGenerationModule(
                     items = Schema<Any>().also { itemSchema ->
                         itemSchema.anyOf = listOf(
                             schema.referenceSchema(typeData.mapData!!.keyType.type),
-                            schema.referenceSchema(typeData.mapData!!.valueType.type),
+                            referenceSchema(typeData.mapData!!.valueType.type, valueNullable),
                         )
                     },
                     uniqueItems = false
@@ -119,8 +120,19 @@ class DefaultSwaggerSchemaGenerationModule(
             }
         }
         return schema.mapObjectSchema(
-            valueSchema = schema.referenceSchema(typeData.mapData!!.valueType.type)
+            valueSchema = referenceSchema(typeData.mapData!!.valueType.type, valueNullable)
         )
+    }
+
+    /**
+     * @return a reference schema for the given type, with `nullable` set if [nullable] is true.
+     */
+    private fun referenceSchema(type: TypeId, nullable: Boolean): Schema<*> {
+        return schema.referenceSchema(type).also {
+            if (nullable) {
+                it.nullable = true
+            }
+        }
     }
 
     private fun buildWithSubtypes(typeData: TypeData, typeDataList: Collection<TypeData>): Schema<*> {

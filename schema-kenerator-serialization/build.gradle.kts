@@ -18,8 +18,8 @@ plugins {
 dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.kotlinx.serialization.json)
-    implementation(project(":schema-kenerator-core"))
-    implementation(project(":schema-kenerator-jsonschema"))
+    api(project(":schema-kenerator-core"))
+    api(project(":schema-kenerator-jsonschema"))
 }
 
 tasks.withType<Test>().configureEach {

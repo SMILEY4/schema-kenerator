@@ -12,6 +12,7 @@ import io.github.smiley4.schemakenerator.jsonschema.jsonDsl.JsonObject
 class DefaultJsonSchemaGeneratorModule(
     private val optionalAsNonRequired: Boolean = false,
     private val nullableAsNonRequired: Boolean = false,
+    private val mapsWithStructuredKeysAsArrays: Boolean = true,
 ) : JsonSchemaGeneratorModule {
 
     private val schemaUtils = JsonSchemaUtils()
@@ -26,7 +27,7 @@ class DefaultJsonSchemaGeneratorModule(
         return when {
             context.typeData.enumData != null -> buildEnumSchema(context.typeData)
             context.typeData.collectionData != null -> buildCollectionSchema(context.typeData)
-            context.typeData.mapData != null -> buildMapSchema(context.typeData)
+            context.typeData.mapData != null -> buildMapSchema(context.typeData, context.knownTypeData)
             context.typeData.id == TypeId.WILDCARD -> buildAnySchema()
             context.typeData.members.isNotEmpty() -> buildObjectSchema(context)
             else -> buildPrimitiveSchema(context.typeData) ?: buildObjectSchema(context)
@@ -125,10 +126,37 @@ class DefaultJsonSchemaGeneratorModule(
         )
     }
 
-    private fun buildMapSchema(typeData: TypeData): JsonNode {
+    private fun buildMapSchema(typeData: TypeData, knownTypeData: List<TypeData>): JsonNode {
+        val valueNullable = typeData.mapData!!.valueType.nullable
+        if (mapsWithStructuredKeysAsArrays) {
+            val keyType = knownTypeData.find { it.id == typeData.mapData!!.keyType.type }
+            if (keyType != null && keyType.members.isNotEmpty()) {
+                return schemaUtils.arraySchema(
+                    items = schemaUtils.subtypesSchema(
+                        listOf(
+                            schemaUtils.referencePlaceholder(typeData.mapData!!.keyType.type),
+                            referencePlaceholder(typeData.mapData!!.valueType.type, valueNullable),
+                        )
+                    ),
+                    uniqueItems = false
+                )
+            }
+        }
         return schemaUtils.mapObjectSchema(
-            values = schemaUtils.referencePlaceholder(typeData.mapData!!.valueType.type)
+            values = referencePlaceholder(typeData.mapData!!.valueType.type, valueNullable)
         )
+    }
+
+    /**
+     * @return a reference placeholder for the given type, marked as nullable if [nullable] is true
+     * (read by the compile step to wrap the resolved schema as nullable).
+     */
+    private fun referencePlaceholder(type: TypeId, nullable: Boolean): JsonNode {
+        return schemaUtils.referencePlaceholder(type).also {
+            if (it is JsonObject && nullable) {
+                it.properties["_nullable"] = JsonBooleanValue(true)
+            }
+        }
     }
 
     private fun buildWithSubtypes(typeData: TypeData): JsonNode {

@@ -117,10 +117,24 @@ class MemberAnalyzer {
         if (function.returnType == Unit::class || function.parameters.any { it.name != null }) {
             return MemberKind.FUNCTION
         }
-        if (function.name.startsWith("get") || function.name.startsWith("is")) {
+        val isBooleanGetter = isBeanGetterName(function.name, "is") && function.returnType.classifier == Boolean::class
+        if (isBeanGetterName(function.name, "get") || isBooleanGetter) {
             return MemberKind.GETTER
         }
         return MemberKind.WEAK_GETTER
+    }
+
+    /**
+     * @return whether the given function name follows the JavaBean naming convention for the given
+     * prefix ("get"/"is"), i.e. the name starts with the prefix AND the following character exists
+     * and is upper-case. This distinguishes real bean getters (e.g. "getName", "isActive") from
+     * methods that merely happen to start with the same letters (e.g. "getaway", "isolate", "island").
+     */
+    private fun isBeanGetterName(name: String, prefix: String): Boolean {
+        if (!name.startsWith(prefix) || name.length <= prefix.length) {
+            return false
+        }
+        return name[prefix.length].isUpperCase()
     }
 
 

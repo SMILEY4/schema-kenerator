@@ -4,6 +4,7 @@ import io.github.smiley4.schemakenerator.core.data.InitialKTypeData
 import io.github.smiley4.schemakenerator.core.data.TypeData
 import io.github.smiley4.schemakenerator.core.data.TypeDataGroup
 import io.github.smiley4.schemakenerator.core.data.TypeId
+import io.github.smiley4.schemakenerator.core.data.TypeName
 import io.github.smiley4.schemakenerator.core.data.TypeParameterData
 import io.github.smiley4.schemakenerator.core.data.WrappedTypeData
 import io.github.smiley4.schemakenerator.core.data.TypeDataUtils.matches
@@ -40,6 +41,31 @@ internal class ReflectionTypeAnalyzerImpl(
             typeOf<FloatArray>() to typeOf<Array<Float>>(),
             typeOf<DoubleArray>() to typeOf<Array<Double>>(),
         )
+    }
+
+    /**
+     * Fast lookup index mirroring the types already added to the `knownTypeData` list passed through
+     * [analyzeClass], keyed by the same criteria used to detect an already-parsed type (identifying
+     * name, descriptive name and type parameters - see [matchKeyOf]). Also tracks the index of each
+     * type's placeholder within the `knownTypeData` list, so it can be replaced with the final result
+     * in O(1) instead of via a linear `removeIf`+`add`.
+     * Avoids repeated linear scans (`List.find`/`List.removeIf`) over all previously discovered types,
+     * which otherwise makes analysis of a type graph with many distinct types super-linear.
+     */
+    private val knownTypeDataByMatchKey = mutableMapOf<String, TypeData>()
+    private val placeholderIndexByMatchKey = mutableMapOf<String, Int>()
+
+    /**
+     * @return a key uniquely identifying a type for de-duplication purposes, matching the criteria
+     * used by [io.github.smiley4.schemakenerator.core.data.TypeDataUtils.matches] when called with
+     * `compareIdentifyingName = true, compareDescriptiveName = true, compareTypeParameters = true`.
+     */
+    private fun matchKeyOf(identifyingName: TypeName, descriptiveName: TypeName, typeParameters: List<TypeParameterData>): String {
+        return buildString {
+            append(identifyingName.full).append('\u0000').append(identifyingName.short).append('\u0001')
+            append(descriptiveName.full).append('\u0000').append(descriptiveName.short).append('\u0001')
+            typeParameters.forEach { append(it.type.id).append('\u0000') }
+        }
     }
 
     /**
@@ -122,13 +148,8 @@ internal class ReflectionTypeAnalyzerImpl(
         )
 
         // check type has already been parsed
-        val existing = knownTypeData.find { known ->
-            known.matches(
-                minimalTypeData.identifyingName,
-                minimalTypeData.descriptiveName,
-                minimalTypeData.typeParameters
-            )
-        }
+        val matchKey = matchKeyOf(minimalTypeData.identifyingName, minimalTypeData.descriptiveName, minimalTypeData.typeParameters)
+        val existing = knownTypeDataByMatchKey[matchKey]
         if (existing != null) {
             return WrappedTypeData(
                 typeData = existing,
@@ -137,14 +158,15 @@ internal class ReflectionTypeAnalyzerImpl(
         }
 
         // add placeholder to break out of some infinite recursions
-        knownTypeData.add(
-            TypeData.createPlaceholder(
-                id,
-                minimalTypeData.identifyingName,
-                minimalTypeData.descriptiveName,
-                minimalTypeData.typeParameters
-            )
+        val placeholder = TypeData.createPlaceholder(
+            id,
+            minimalTypeData.identifyingName,
+            minimalTypeData.descriptiveName,
+            minimalTypeData.typeParameters
         )
+        knownTypeData.add(placeholder)
+        knownTypeDataByMatchKey[matchKey] = placeholder
+        placeholderIndexByMatchKey[matchKey] = knownTypeData.size - 1
 
         // analyze type
         val wrappedTypeData = module.analyze(
@@ -161,17 +183,24 @@ internal class ReflectionTypeAnalyzerImpl(
 
         // handle analysis result
         return wrappedTypeData.also { result ->
-            knownTypeData.removeIf {
-                it.matches(
-                    other = result.typeData,
-                    compareId = false,
-                    compareIdentifyingName = true,
-                    compareDescriptiveName = true,
-                    compareTypeParameters = true,
-                    compareMembers = false
-                )
+            val placeholderIndex = placeholderIndexByMatchKey.remove(matchKey)
+            if (placeholderIndex != null && knownTypeData[placeholderIndex] === placeholder) {
+                knownTypeData[placeholderIndex] = result.typeData
+            } else {
+                // fallback: placeholder position could not be determined reliably, fall back to a linear search
+                knownTypeData.removeIf {
+                    it.matches(
+                        other = result.typeData,
+                        compareId = false,
+                        compareIdentifyingName = true,
+                        compareDescriptiveName = true,
+                        compareTypeParameters = true,
+                        compareMembers = false
+                    )
+                }
+                knownTypeData.add(result.typeData)
             }
-            knownTypeData.add(result.typeData)
+            knownTypeDataByMatchKey[matchKey] = result.typeData
         }
     }
 
