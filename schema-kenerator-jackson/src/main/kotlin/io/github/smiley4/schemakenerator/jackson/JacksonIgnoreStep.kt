@@ -17,7 +17,10 @@ internal class JacksonIgnoreStep {
     }
 
     private fun shouldIgnore(property: MemberData): Boolean {
-        return property.annotations.any { it.name == JsonIgnore::class.qualifiedName }
+        return property.annotations
+            .find { it.name == JsonIgnore::class.qualifiedName }
+            ?.let { it.values["value"] as Boolean }
+            ?: false
     }
 
 }
