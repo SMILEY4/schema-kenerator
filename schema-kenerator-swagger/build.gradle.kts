@@ -15,7 +15,7 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":schema-kenerator-core"))
+    api(project(":schema-kenerator-core"))
     api(libs.swagger.parser)
     constraints {
         api("commons-codec:commons-codec:1.13") {

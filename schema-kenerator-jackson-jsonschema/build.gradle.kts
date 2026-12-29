@@ -15,9 +15,9 @@ plugins {
 }
 
 dependencies {
-    implementation(project(":schema-kenerator-core"))
-    implementation(project(":schema-kenerator-jackson"))
-    implementation(project(":schema-kenerator-jsonschema"))
+    api(project(":schema-kenerator-core"))
+    api(project(":schema-kenerator-jackson"))
+    api(project(":schema-kenerator-jsonschema"))
 }
 
 tasks.withType<Test>().configureEach {
