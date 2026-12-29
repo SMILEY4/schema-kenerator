@@ -23,6 +23,7 @@ internal class JacksonPropertyStep {
         return property.annotations
             .find { it.name == JsonProperty::class.qualifiedName }
             ?.let { it.values["value"] as String }
+            ?.takeIf { it.isNotEmpty() }
             ?: property.name
     }
 
@@ -30,6 +31,7 @@ internal class JacksonPropertyStep {
         return property.annotations
             .find { it.name == JsonProperty::class.qualifiedName }
             ?.let { it.values["required"] as Boolean }
+            ?.takeIf { it }
             ?.let { !it }
             ?: property.nullable
     }

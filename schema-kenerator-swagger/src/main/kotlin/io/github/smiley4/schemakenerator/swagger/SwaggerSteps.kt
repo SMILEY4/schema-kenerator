@@ -289,7 +289,7 @@ object SwaggerSteps {
         /**
          * Whether to handle maps with complex key types as arrays instead. Valid array items are items of type key or value of the map.
          */
-        var mapsWithStructuredKeysAsArrays: Boolean = false
+        var mapsWithStructuredKeysAsArrays: Boolean = true
 
 
         /**
