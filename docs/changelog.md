@@ -18,6 +18,15 @@ search:
   - `schema-kenerator-swagger`: changed default of `mapsWithStructuredKeysAsArrays` to `true`
 - fixed bug: methods only coincidentally starting with `get`/`is` (e.g. `getaway()`, `isolate()`) were incorrectly detected as property getters, creating bogus properties when using the`gettersToProperties`-step
 - improved performance of type analysis using reflection
+- upgrade dependencies
+  - kotlin: `2.2.21` -> `2.5.0`
+  - kotlinx-serialization: `1.10.0` -> `1.13.0`
+  - jackson: `3.1.1` -> `3.3.1`
+  - jackson-annotations: `2.21` -> `2.23`
+  - swagger-parser: `2.1.39` -> `2.1.49`
+  - kotest: `6.1.10` -> `6.3.0`
+  - gradle: `8.14.2` -> `8.14.9`
+  - some gradle plugins (dokka, owasp dependency-check, maven-publish)
 
 ## 2.7.2
 

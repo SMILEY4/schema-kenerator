@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
@@ -28,6 +29,11 @@ subprojects {
             jvmToolchain(versionJvmCompile)
             compilerOptions {
                 jvmTarget.set(JvmTarget.fromTarget(versionJvmTarget))
+                // Build with the up-to-date Kotlin compiler (see "kotlin" version in libs.versions.toml)
+                // but emit metadata/bytecode for an older language/api version, so consumers on an
+                // older Kotlin compiler are not forced to upgrade just to use this library.
+                apiVersion.set(KotlinVersion.KOTLIN_2_3)
+                languageVersion.set(KotlinVersion.KOTLIN_2_3)
             }
         }
 
