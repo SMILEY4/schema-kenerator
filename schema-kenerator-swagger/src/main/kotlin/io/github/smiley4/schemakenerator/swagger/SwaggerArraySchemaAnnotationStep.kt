@@ -35,7 +35,7 @@ internal class SwaggerArraySchemaAnnotationStep {
         return annotations
             .filter { it.name == ArraySchema::class.qualifiedName }
             .map { it.values["maxItems"] as Int }
-            .firstOrNull { it != Int.MAX_VALUE }
+            .firstOrNull { it != Int.MIN_VALUE }
     }
 
 
