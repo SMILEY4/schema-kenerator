@@ -12,6 +12,7 @@ import io.github.smiley4.schemakenerator.jsonschema.jsonDsl.JsonObject
 class DefaultJsonSchemaGeneratorModule(
     private val optionalAsNonRequired: Boolean = false,
     private val nullableAsNonRequired: Boolean = false,
+    private val mapsWithStructuredKeysAsArrays: Boolean = true,
 ) : JsonSchemaGeneratorModule {
 
     private val schemaUtils = JsonSchemaUtils()
@@ -26,7 +27,7 @@ class DefaultJsonSchemaGeneratorModule(
         return when {
             context.typeData.enumData != null -> buildEnumSchema(context.typeData)
             context.typeData.collectionData != null -> buildCollectionSchema(context.typeData)
-            context.typeData.mapData != null -> buildMapSchema(context.typeData)
+            context.typeData.mapData != null -> buildMapSchema(context.typeData, context.knownTypeData)
             context.typeData.id == TypeId.WILDCARD -> buildAnySchema()
             context.typeData.members.isNotEmpty() -> buildObjectSchema(context)
             else -> buildPrimitiveSchema(context.typeData) ?: buildObjectSchema(context)
@@ -125,7 +126,21 @@ class DefaultJsonSchemaGeneratorModule(
         )
     }
 
-    private fun buildMapSchema(typeData: TypeData): JsonNode {
+    private fun buildMapSchema(typeData: TypeData, knownTypeData: List<TypeData>): JsonNode {
+        if (mapsWithStructuredKeysAsArrays) {
+            val keyType = knownTypeData.find { it.id == typeData.mapData!!.keyType.type }
+            if (keyType != null && keyType.members.isNotEmpty()) {
+                return schemaUtils.arraySchema(
+                    items = schemaUtils.subtypesSchema(
+                        listOf(
+                            schemaUtils.referencePlaceholder(typeData.mapData!!.keyType.type),
+                            schemaUtils.referencePlaceholder(typeData.mapData!!.valueType.type),
+                        )
+                    ),
+                    uniqueItems = false
+                )
+            }
+        }
         return schemaUtils.mapObjectSchema(
             values = schemaUtils.referencePlaceholder(typeData.mapData!!.valueType.type)
         )

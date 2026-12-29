@@ -249,13 +249,22 @@ object JsonSchemaSteps {
          */
         var nullables: RequiredHandling = RequiredHandling.NON_REQUIRED
 
+
+        /**
+         * Whether to handle maps with structured/complex key types (i.e. keys that are not a simple
+         * value like a string or number) as arrays instead. Array items are an "anyOf" of the key or
+         * value type. Maps with simple (e.g. string, number, enum) keys are not affected by this flag.
+         */
+        var mapsWithStructuredKeysAsArrays: Boolean = true
+
         val customModules = mutableListOf<JsonSchemaGeneratorModule>()
 
         internal fun buildCustomModules(): List<JsonSchemaGeneratorModule> {
             val allModules = listOf(
                 DefaultJsonSchemaGeneratorModule(
                     nullableAsNonRequired = nullables == RequiredHandling.NON_REQUIRED,
-                    optionalAsNonRequired = optionals == RequiredHandling.NON_REQUIRED
+                    optionalAsNonRequired = optionals == RequiredHandling.NON_REQUIRED,
+                    mapsWithStructuredKeysAsArrays = mapsWithStructuredKeysAsArrays
                 )
             ) + customModules
             return allModules.reversed()
