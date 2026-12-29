@@ -14,7 +14,7 @@ internal class JacksonJsonTypeInfoDiscriminatorNameProvider : DiscriminatorNameP
         if (!setOf("PROPERTY", "EXISTING_PROPERTY").contains(annotation.values["include"].toString())) {
             return null
         }
-        return annotation.values["property"]?.toString() ?: "type"
+        return (annotation.values["property"] as? String)?.takeIf { it.isNotEmpty() } ?: "type"
     }
 
 }
