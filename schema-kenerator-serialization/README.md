@@ -1,6 +1,6 @@
 # Schema-Kenerator Kotlinx-Serialization
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-reflection/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-reflection)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-reflection)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-reflection)
 
 This project provides steps to extract and modify information from kotlin types using kotlinx-serialization.
 
