@@ -1,6 +1,6 @@
 # Schema-Kenerator Jackson Swagger
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jackson-swagger/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jackson-swagger)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-jackson-swagger)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-jackson-swagger)
 
 This project provides steps to support [Jackson](https://github.com/FasterXML/jackson-annotations)-annotations specific
 to [Swagger](https://github.com/swagger-api/swagger-parser)-schema generation.

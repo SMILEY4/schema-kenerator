@@ -1,6 +1,6 @@
 # Schema-Kenerator Jackson JSON-Schema
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jackson-jsonschema/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jackson-jsonschema)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-jackson-jsonschema)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-jackson-jsonschema)
 
 This project provides steps to support [Jackson](https://github.com/FasterXML/jackson-annotations)-annotations specific
 to JSON-schema generation.

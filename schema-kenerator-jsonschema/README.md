@@ -1,6 +1,6 @@
 # Schema-Kenerator JSON-Schema
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jsonschema/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-jsonschema)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-jsonschema)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-jsonschema)
 
 This project provides steps and annotations to create JSON-Schema from type data and to customize the generated schema.
 

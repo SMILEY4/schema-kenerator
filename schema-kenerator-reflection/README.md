@@ -1,6 +1,6 @@
 # Schema-Kenerator Reflection
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-serialization/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-serialization)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-serialization)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-serialization)
 
 This project provides steps and annotations to extract and modify information from kotlin types using reflection.
 

@@ -1,6 +1,6 @@
 # Schema-Kenerator Core
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-core/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-core)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-core)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-core)
 
 Contains the core data models as well as some common steps and annotations.
 

@@ -1,6 +1,6 @@
 # Schema-Kenerator Validation Swagger
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-validation-swagger/badge.svg)](https://maven-badges.herokuapp.com/maven-central/io.github.smiley4/schema-kenerator-validation-swagger)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.smiley4/schema-kenerator-validation-swagger)](https://central.sonatype.com/artifact/io.github.smiley4/schema-kenerator-validation-swagger)
 
 This project provides steps to support [Javax](https://mvnrepository.com/artifact/javax.validation/validation-api)
 and [Jakarta](https://github.com/jakartaee/validation/tree/main) validation annotations when generating
